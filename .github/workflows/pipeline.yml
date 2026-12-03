@@ -1,0 +1,35 @@
+name: Pipeline checks
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fixture-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: pipeline_lab
+          POSTGRES_USER: lab
+          POSTGRES_PASSWORD: lab
+        ports:
+          - 5546:5432
+        options: >-
+          --health-cmd "pg_isready -U lab -d pipeline_lab"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned tools
+        run: python -m pip install -r requirements.txt
+      - name: Run Pytest
+        run: python -m pytest -q
+      - name: Build and test dbt fixtures
+        run: dbt build --profiles-dir .

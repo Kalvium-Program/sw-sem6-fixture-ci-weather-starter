@@ -1,0 +1,6 @@
+name: pipeline_ci
+version: '1.0'
+config-version: 2
+profile: pipeline_ci
+seed-paths: [seeds]
+model-paths: [models]

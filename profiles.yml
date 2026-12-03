@@ -1,0 +1,12 @@
+pipeline_ci:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('LAB_DB_HOST', '127.0.0.1') }}"
+      port: "{{ env_var('LAB_DB_PORT', '5546') | int }}"
+      user: "{{ env_var('LAB_DB_USER', 'lab') }}"
+      password: "{{ env_var('LAB_DB_PASSWORD', 'lab') }}"
+      dbname: "{{ env_var('LAB_DB_NAME', 'pipeline_lab') }}"
+      schema: pipeline_ci
+      threads: 1
