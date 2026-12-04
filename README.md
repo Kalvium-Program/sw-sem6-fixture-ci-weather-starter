@@ -13,11 +13,11 @@ docker compose up -d --wait
 # dbt uses the local lab settings in profiles.yml
 ```
 
-This local-only credential belongs to the disposable lab container. Never point
-`LAB_DATABASE_URL` at a class project or shared database. Keep the same shell
-open, or activate the environment and export the variable again in a new shell.
-After the lab, stop this repo's service with `docker compose down`.
-
+Run `docker compose ps` to confirm this repo's `db` service is healthy.
+`profiles.yml` defaults to the disposable lab at `127.0.0.1:5546`.
+Do not override `LAB_DB_*` settings to use a shared database. If port 5546
+is already used by another lab, stop that lab from its own directory first.
+After this lab, run `docker compose down` from this repo.
 
 ```bash
 python -m pytest -q
@@ -29,3 +29,10 @@ creates `stg_rain`, and runs its tests. The synthetic `rain_mm` field is require
 and zero is a real measurement. Do not bypass a check or change the seed. A bad
 model is deliberate. Inspect the first failing step, trace it to the model, and
 rerun both commands with the same inputs. See the course assignment for evidence.
+
+Expected on the untouched starter: Pytest `2 passed`; dbt `PASS=4 ERROR=2`
+with two failed data tests. After a model-only fix: Pytest `2 passed`;
+dbt `PASS=6 ERROR=0`. `tests/assert_stg_rain_matches_seed.sql` compares
+expected and actual rows in both directions, including duplicate counts.
+It applies because this small exercise requires staging to preserve these
+seed rows exactly. This is not a generic rule for all staging models.
